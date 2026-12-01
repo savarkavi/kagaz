@@ -3,7 +3,6 @@ import { ClerkProvider } from "@clerk/nextjs";
 import ConvexClientProvider from "./ConvexClientProvider";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toast";
-import Header from "@/components/layout/header";
 import { Inter, Noto_Sans_Georgian, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -46,7 +45,6 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <ClerkProvider>
           <ConvexClientProvider>
-            <Header />
             {children}
             <Toaster />
           </ConvexClientProvider>
