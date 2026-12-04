@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { TEMPLATES_REGISTRY } from "@/templates/registry";
+import { getTemplateEntry } from "@/templates/registry";
 
 interface TemplatePreviewPageProps {
   params: Promise<{
@@ -13,7 +13,7 @@ export default async function TemplatePreviewPage({
 }: TemplatePreviewPageProps) {
   const { templateId, page } = await params;
 
-  const entry = TEMPLATES_REGISTRY[templateId];
+  const entry = getTemplateEntry(templateId);
 
   if (!entry) {
     notFound();
