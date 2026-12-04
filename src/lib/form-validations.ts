@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { TEMPLATE_IDS } from "./portfolio-templates";
 
 export const createPortfolioSchema = z.object({
   title: z
@@ -18,5 +19,7 @@ export const createPortfolioSchema = z.object({
       "Only lowercase letters, numbers, and hyphens (-) are allowed.",
     ),
 
-  templateId: z.string().min(1, "Please select a starting template."),
+  templateId: z.enum(TEMPLATE_IDS, {
+    error: "Please select a starting template.",
+  }),
 });
