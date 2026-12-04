@@ -1,0 +1,107 @@
+"use client";
+
+import type { PortfolioData } from "@/types/portfolio";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import Image from "next/image";
+import { useRef } from "react";
+
+gsap.registerPlugin(useGSAP);
+
+interface WorksListProps {
+  data: PortfolioData;
+  activeCategory: string;
+}
+
+const WorksList = ({ data, activeCategory }: WorksListProps) => {
+  const containerRef = useRef<HTMLElement>(null);
+
+  const filteredArtworks =
+    activeCategory === "all"
+      ? data.artworks
+      : data.artworks.filter(
+          (artwork) =>
+            artwork.category?.toLowerCase() === activeCategory.toLowerCase(),
+        );
+
+  useGSAP(
+    () => {
+      if (filteredArtworks.length === 0) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          "[data-work-card]",
+          { opacity: 0, y: 16 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.45,
+            ease: "power2.out",
+            clearProps: "transform",
+          },
+        );
+      });
+    },
+    {
+      scope: containerRef,
+      dependencies: [activeCategory, filteredArtworks.length],
+      revertOnUpdate: true,
+    },
+  );
+
+  if (filteredArtworks.length === 0) {
+    return (
+      <section className="mx-auto mt-24 w-full text-center">
+        <p className="text-xs tracking-[0.08em] uppercase text-white/50">
+          No works added yet
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      ref={containerRef}
+      aria-label="Works gallery"
+      className="mx-auto mt-14 w-full max-w-380 sm:mt-16"
+    >
+      <div className="grid grid-cols-1 gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        {filteredArtworks.map((artwork, index) => (
+          <figure
+            key={`${artwork.mediaUrl}-${index}`}
+            data-work-card
+            className="flex flex-col gap-3 motion-safe:opacity-0"
+          >
+            <div className="relative aspect-3/2 w-full overflow-hidden bg-[#111111]">
+              <Image
+                src={artwork.mediaUrl}
+                alt={artwork.title ?? `Work ${index + 1}`}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover"
+              />
+            </div>
+            {(artwork.title || artwork.info) && (
+              <figcaption className="flex flex-col gap-0.5">
+                {artwork.title && (
+                  <span className="truncate text-[11px] font-medium tracking-[0.06em] uppercase text-white">
+                    {artwork.title}
+                  </span>
+                )}
+                {artwork.info && (
+                  <span className="truncate text-[10px] tracking-[0.06em] uppercase text-white/50">
+                    {artwork.info}
+                  </span>
+                )}
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export default WorksList;
