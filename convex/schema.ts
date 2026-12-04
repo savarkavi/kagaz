@@ -1,6 +1,29 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+export const socialPlatformValidator = v.union(
+  v.literal("instagram"),
+  v.literal("twitter"),
+  v.literal("behance"),
+  v.literal("linkedin"),
+  v.literal("artstation"),
+  v.literal("youtube"),
+);
+
+export const socialLinkValidator = v.object({
+  platform: socialPlatformValidator,
+  url: v.string(),
+});
+
+export const artworkValidator = v.object({
+  mediaUrl: v.string(),
+  mediaType: v.union(v.literal("image"), v.literal("video")),
+  title: v.optional(v.string()),
+  info: v.optional(v.string()),
+  link: v.optional(v.string()),
+  category: v.optional(v.string()),
+});
+
 export default defineSchema({
   users: defineTable({
     clerkId: v.string(),
@@ -20,28 +43,14 @@ export default defineSchema({
     isPublished: v.boolean(),
     artistName: v.string(),
     artistRole: v.optional(v.string()),
+    artistLocation: v.optional(v.string()),
     artistEmail: v.optional(v.string()),
     artistBio: v.optional(v.string()),
     artistAvatar: v.optional(v.string()),
-    artistSocials: v.optional(
-      v.array(
-        v.object({
-          platform: v.string(),
-          url: v.string(),
-        }),
-      ),
-    ),
+    artistLogo: v.optional(v.string()),
+    artistSocials: v.optional(v.array(socialLinkValidator)),
     useArtworkCategories: v.boolean(),
-    artworks: v.array(
-      v.object({
-        mediaUrl: v.string(),
-        mediaType: v.union(v.literal("image"), v.literal("video")),
-        title: v.optional(v.string()),
-        info: v.optional(v.string()),
-        link: v.optional(v.string()),
-        category: v.optional(v.string()),
-      }),
-    ),
+    artworks: v.array(artworkValidator),
     customFields: v.optional(v.any()),
   })
     .index("by_userId", ["userId"])
