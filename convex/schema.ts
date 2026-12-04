@@ -19,6 +19,8 @@ export default defineSchema({
     slug: v.string(),
     isPublished: v.boolean(),
     artistName: v.string(),
+    artistRole: v.optional(v.string()),
+    artistEmail: v.optional(v.string()),
     artistBio: v.optional(v.string()),
     artistAvatar: v.optional(v.string()),
     artistSocials: v.optional(
@@ -35,7 +37,7 @@ export default defineSchema({
         mediaUrl: v.string(),
         mediaType: v.union(v.literal("image"), v.literal("video")),
         title: v.optional(v.string()),
-        description: v.optional(v.string()),
+        info: v.optional(v.string()),
         link: v.optional(v.string()),
         category: v.optional(v.string()),
       }),
