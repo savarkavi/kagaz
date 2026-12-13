@@ -75,20 +75,26 @@ export const artistProfileSchema = z.object({
       "Please enter a valid email address.",
     ),
   artistBio: z.string().trim().max(2000, "Bio must be under 2000 characters."),
-  artistAvatar: z
-    .string()
-    .trim()
-    .refine(
-      (val) => val === "" || isSafeHttpUrl(val),
-      "Avatar must be a valid http(s) URL.",
-    ),
-  artistLogo: z
-    .string()
-    .trim()
-    .refine(
-      (val) => val === "" || isSafeHttpUrl(val),
-      "Logo must be a valid http(s) URL.",
-    ),
+  artistPortrait: z.object({
+    url: z
+      .string()
+      .trim()
+      .refine(
+        (val) => val === "" || isSafeHttpUrl(val),
+        "Portrait must be a valid http(s) URL.",
+      ),
+    publicId: z.string().trim().optional(),
+  }),
+  artistLogo: z.object({
+    url: z
+      .string()
+      .trim()
+      .refine(
+        (val) => val === "" || isSafeHttpUrl(val),
+        "Logo must be a valid http(s) URL.",
+      ),
+    publicId: z.string().trim().optional(),
+  }),
   artistSocials: z
     .array(socialLinkSchema)
     .max(6, "You can add up to 6 social links.")
@@ -96,4 +102,23 @@ export const artistProfileSchema = z.object({
       (links) => new Set(links.map((l) => l.platform)).size === links.length,
       "Each social platform can only be added once.",
     ),
+});
+
+export const artworkSchema = z.object({
+  mediaUrl: z
+    .string()
+    .trim()
+    .refine(isSafeHttpUrl, "Artwork media must be a valid http(s) URL."),
+  publicId: z.string().trim().optional(),
+  mediaType: z.enum(["image", "video"]),
+  title: z.string().trim().max(100, "Title must be under 100 characters."),
+  info: z.string().trim().max(300, "Info must be under 300 characters."),
+  category: z.string().trim().max(40, "Category must be under 40 characters."),
+});
+
+export const artworksUpdateSchema = z.object({
+  useArtworkCategories: z.boolean(),
+  artworks: z
+    .array(artworkSchema)
+    .max(50, "You can add up to 50 artworks per portfolio."),
 });
