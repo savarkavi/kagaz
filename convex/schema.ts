@@ -18,10 +18,20 @@ export const socialLinkValidator = v.object({
 export const artworkValidator = v.object({
   mediaUrl: v.string(),
   mediaType: v.union(v.literal("image"), v.literal("video")),
+  publicId: v.optional(v.string()),
   title: v.optional(v.string()),
   info: v.optional(v.string()),
-  link: v.optional(v.string()),
   category: v.optional(v.string()),
+});
+
+export const artistPortraitValidator = v.object({
+  url: v.string(),
+  publicId: v.optional(v.string()),
+});
+
+export const artistLogoValidator = v.object({
+  url: v.string(),
+  publicId: v.optional(v.string()),
 });
 
 export default defineSchema({
@@ -46,8 +56,8 @@ export default defineSchema({
     artistLocation: v.optional(v.string()),
     artistEmail: v.optional(v.string()),
     artistBio: v.optional(v.string()),
-    artistAvatar: v.optional(v.string()),
-    artistLogo: v.optional(v.string()),
+    artistPortrait: v.optional(artistPortraitValidator),
+    artistLogo: v.optional(artistLogoValidator),
     artistSocials: v.optional(v.array(socialLinkValidator)),
     useArtworkCategories: v.boolean(),
     artworks: v.array(artworkValidator),
