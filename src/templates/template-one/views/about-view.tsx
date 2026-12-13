@@ -10,7 +10,7 @@ const AboutView = ({ data }: AboutViewProps) => {
   return (
     <main className="grid min-h-screen w-full grid-cols-1 lg:grid-cols-2">
       <AboutPortrait
-        src={data.artistAvatar}
+        src={data.artistPortrait}
         alt={`Portrait of ${data.artistName}`}
       />
       <AboutBio data={data} />

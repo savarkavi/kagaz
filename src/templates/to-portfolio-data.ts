@@ -19,9 +19,9 @@ export function toPortfolioData(
     artistRole: doc.artistRole || fallback.artistRole,
     artistEmail: doc.artistEmail || fallback.artistEmail,
     artistBio: doc.artistBio || fallback.artistBio,
-    artistAvatar: doc.artistAvatar || fallback.artistAvatar,
+    artistPortrait: doc.artistPortrait?.url || fallback.artistPortrait,
     artistLocation: doc.artistLocation || fallback.artistLocation,
-    artistLogo: doc.artistLogo || fallback.artistLogo,
+    artistLogo: doc.artistLogo?.url || fallback.artistLogo,
     artistSocials: doc.artistSocials ?? fallback.artistSocials,
     artworks: doc.artworks.length > 0 ? doc.artworks : fallback.artworks,
     customFields: {

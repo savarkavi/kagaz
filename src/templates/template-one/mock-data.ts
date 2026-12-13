@@ -5,7 +5,7 @@ export const TEMPLATE_ONE_MOCK_DATA: PortfolioData = {
   artistRole: "Painter & Illustrator",
   artistLocation: "TOKYO, JAPAN",
   artistEmail: "studio@katsushikahokusai.jp",
-  artistAvatar: "/templates/template-one/painter-img.png",
+  artistPortrait: "/templates/template-one/painter-img.png",
   artistLogo: "/templates/template-one/artist-logo.png",
   artistBio: [
     "Katsushika Hokusai (1760–1849) is a Tokyo-based Edo-period ukiyo-e painter, printmaker, and illustrator whose tireless devotion to draftsmanship reshaped Japanese visual art. Working under more than thirty artist names across seven decades, he continually reinvented his line, color, and composition.",

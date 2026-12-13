@@ -17,7 +17,7 @@ export interface Artwork {
 export interface PortfolioData {
   artistName: string;
   artistBio: string;
-  artistAvatar: string;
+  artistPortrait: string;
   artistSocials: SocialLink[];
   artistLocation: string;
   artistRole: string;
