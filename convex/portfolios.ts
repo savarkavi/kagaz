@@ -3,12 +3,19 @@ import { mutation, MutationCtx, query, QueryCtx } from "./_generated/server";
 import { getCurrentUser } from "./users";
 import {
   artistProfileSchema,
+  artworksUpdateSchema,
   createPortfolioSchema,
   portfolioSettingsSchema,
   slugSchema,
 } from "../src/lib/form-validations";
 import { Id } from "./_generated/dataModel";
-import { socialLinkValidator } from "./schema";
+import { internal } from "./_generated/api";
+import {
+  artistLogoValidator,
+  artistPortraitValidator,
+  artworkValidator,
+  socialLinkValidator,
+} from "./schema";
 
 async function requireOwnedPortfolio(
   ctx: QueryCtx | MutationCtx,
@@ -207,7 +214,41 @@ export const deletePortfolio = mutation({
   handler: async (ctx, args) => {
     const { portfolio } = await requireOwnedPortfolio(ctx, args.portfolioId);
 
+    const assetsToDelete: Array<{
+      publicId: string;
+      resourceType: "image" | "video";
+    }> = [];
+
+    if (portfolio.artistPortrait?.publicId) {
+      assetsToDelete.push({
+        publicId: portfolio.artistPortrait.publicId,
+        resourceType: "image",
+      });
+    }
+
+    if (portfolio.artistLogo?.publicId) {
+      assetsToDelete.push({
+        publicId: portfolio.artistLogo.publicId,
+        resourceType: "image",
+      });
+    }
+
+    for (const artwork of portfolio.artworks) {
+      if (artwork.publicId) {
+        assetsToDelete.push({
+          publicId: artwork.publicId,
+          resourceType: artwork.mediaType,
+        });
+      }
+    }
+
     await ctx.db.delete("portfolios", portfolio._id);
+
+    if (assetsToDelete.length > 0) {
+      await ctx.scheduler.runAfter(0, internal.cloudinary.deleteAssets, {
+        assets: assetsToDelete,
+      });
+    }
 
     return null;
   },
@@ -224,8 +265,8 @@ export const updateArtistProfile = mutation({
     artistLocation: v.optional(v.string()),
     artistEmail: v.optional(v.string()),
     artistBio: v.optional(v.string()),
-    artistAvatar: v.optional(v.string()),
-    artistLogo: v.optional(v.string()),
+    artistPortrait: v.optional(artistPortraitValidator),
+    artistLogo: v.optional(artistLogoValidator),
     artistSocials: v.optional(v.array(socialLinkValidator)),
   },
   handler: async (ctx, args) => {
@@ -237,8 +278,8 @@ export const updateArtistProfile = mutation({
       artistLocation: args.artistLocation ?? "",
       artistEmail: args.artistEmail ?? "",
       artistBio: args.artistBio ?? "",
-      artistAvatar: args.artistAvatar ?? "",
-      artistLogo: args.artistLogo ?? "",
+      artistPortrait: args.artistPortrait ?? { url: "" },
+      artistLogo: args.artistLogo ?? { url: "" },
       artistSocials: args.artistSocials ?? [],
     });
 
@@ -250,17 +291,126 @@ export const updateArtistProfile = mutation({
 
     const data = parsed.data;
 
+    const nextPortrait = data.artistPortrait.url
+      ? {
+          url: data.artistPortrait.url,
+          publicId: emptyToUndefined(data.artistPortrait.publicId ?? ""),
+        }
+      : undefined;
+
+    const nextLogo = data.artistLogo.url
+      ? {
+          url: data.artistLogo.url,
+          publicId: emptyToUndefined(data.artistLogo.publicId ?? ""),
+        }
+      : undefined;
+
+    const removedAssets: Array<{
+      publicId: string;
+      resourceType: "image" | "video";
+    }> = [];
+
+    if (
+      portfolio.artistPortrait?.publicId &&
+      portfolio.artistPortrait.publicId !== nextPortrait?.publicId
+    ) {
+      removedAssets.push({
+        publicId: portfolio.artistPortrait.publicId,
+        resourceType: "image",
+      });
+    }
+
+    if (
+      portfolio.artistLogo?.publicId &&
+      portfolio.artistLogo.publicId !== nextLogo?.publicId
+    ) {
+      removedAssets.push({
+        publicId: portfolio.artistLogo.publicId,
+        resourceType: "image",
+      });
+    }
+
     await ctx.db.patch("portfolios", portfolio._id, {
       artistName: data.artistName,
       artistRole: emptyToUndefined(data.artistRole),
       artistLocation: emptyToUndefined(data.artistLocation),
       artistEmail: emptyToUndefined(data.artistEmail),
       artistBio: emptyToUndefined(data.artistBio),
-      artistAvatar: emptyToUndefined(data.artistAvatar),
-      artistLogo: emptyToUndefined(data.artistLogo),
+      artistPortrait: nextPortrait,
+      artistLogo: nextLogo,
       artistSocials:
         data.artistSocials.length > 0 ? data.artistSocials : undefined,
     });
+
+    if (removedAssets.length > 0) {
+      await ctx.scheduler.runAfter(0, internal.cloudinary.deleteAssets, {
+        assets: removedAssets,
+      });
+    }
+
+    return null;
+  },
+});
+
+export const updateArtworks = mutation({
+  args: {
+    portfolioId: v.id("portfolios"),
+    useArtworkCategories: v.boolean(),
+    artworks: v.array(artworkValidator),
+  },
+  handler: async (ctx, args) => {
+    const { portfolio } = await requireOwnedPortfolio(ctx, args.portfolioId);
+
+    const parsed = artworksUpdateSchema.safeParse({
+      useArtworkCategories: args.useArtworkCategories,
+      artworks: args.artworks.map((a) => ({
+        mediaUrl: a.mediaUrl,
+        mediaType: a.mediaType,
+        publicId: a.publicId,
+        title: a.title ?? "",
+        info: a.info ?? "",
+        category: a.category ?? "",
+      })),
+    });
+
+    if (!parsed.success) {
+      throw new ConvexError({
+        message: parsed.error.issues[0]?.message ?? "Invalid artworks data.",
+      });
+    }
+
+    const cleanedArtworks = parsed.data.artworks.map((a) => ({
+      mediaUrl: a.mediaUrl,
+      mediaType: a.mediaType,
+      publicId: a.publicId ? emptyToUndefined(a.publicId) : undefined,
+      title: emptyToUndefined(a.title),
+      info: emptyToUndefined(a.info),
+      category: emptyToUndefined(a.category),
+    }));
+
+    const nextPublicIds = new Set(
+      cleanedArtworks
+        .map((a) => a.publicId)
+        .filter((id): id is string => Boolean(id)),
+    );
+
+    const removedAssets = portfolio.artworks
+      .filter((old) => old.publicId && !nextPublicIds.has(old.publicId))
+      .map((old) => ({
+        publicId: old.publicId!,
+        resourceType: old.mediaType,
+      }));
+
+    await ctx.db.patch("portfolios", portfolio._id, {
+      useArtworkCategories: parsed.data.useArtworkCategories,
+      artworks: cleanedArtworks,
+    });
+
+    if (removedAssets.length > 0) {
+      await ctx.scheduler.runAfter(0, internal.cloudinary.deleteAssets, {
+        assets: removedAssets,
+      });
+    }
 
     return null;
   },
