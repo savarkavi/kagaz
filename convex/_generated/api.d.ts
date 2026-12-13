@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as cloudinary from "../cloudinary.js";
 import type * as portfolios from "../portfolios.js";
 import type * as users from "../users.js";
 
@@ -18,6 +19,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  cloudinary: typeof cloudinary;
   portfolios: typeof portfolios;
   users: typeof users;
 }>;
