@@ -101,7 +101,7 @@ export const getMyPortfolios = query({
 });
 
 export const getPortfolioById = query({
-  args: { portfolioId: v.id("portfolios") },
+  args: { portfolioId: v.string() },
   handler: async (ctx, args) => {
     const { user } = await getCurrentUser(ctx);
 
@@ -109,7 +109,13 @@ export const getPortfolioById = query({
       throw new ConvexError({ message: "User not found in database." });
     }
 
-    const portfolio = await ctx.db.get("portfolios", args.portfolioId);
+    const normalizedId = ctx.db.normalizeId("portfolios", args.portfolioId);
+
+    if (!normalizedId) {
+      return null;
+    }
+
+    const portfolio = await ctx.db.get("portfolios", normalizedId);
 
     if (!portfolio || portfolio.userId !== user._id) {
       return null;
