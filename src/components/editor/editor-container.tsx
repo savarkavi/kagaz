@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import { Images, Settings, User } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import EditorHeader from "@/components/editor/editor-header";
+import PortfolioSettingsForm from "@/components/editor/portfolio-settings-form";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -143,23 +144,7 @@ export default function EditorContainer({ projectId }: EditorContainerProps) {
           </TabsContent>
 
           <TabsContent value="settings">
-            <Card>
-              <CardHeader>
-                <CardTitle>Portfolio Settings</CardTitle>
-                <CardDescription>
-                  Update your portfolio title, URL slug, or delete this
-                  portfolio.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="text-sm text-muted-foreground">
-                Settings &amp; delete controls will go here (Step 3). Current
-                slug:{" "}
-                <span className="font-mono text-foreground">
-                  /{portfolio.slug}
-                </span>
-                .
-              </CardContent>
-            </Card>
+            <PortfolioSettingsForm portfolio={portfolio} />
           </TabsContent>
         </Tabs>
       </div>
