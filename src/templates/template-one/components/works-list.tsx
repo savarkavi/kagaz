@@ -1,12 +1,87 @@
 "use client";
 
+import { getVideoThumbnailUrl } from "@/lib/cloudinary";
 import type { PortfolioData } from "@/types/portfolio";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 gsap.registerPlugin(useGSAP);
+
+function WorkVideo({
+  src,
+  label,
+}: {
+  src: string;
+  label: string;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const playVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    void video
+      .play()
+      .then(() => setIsPlaying(true))
+      .catch(() => {});
+  };
+
+  const pauseVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.pause();
+    setIsPlaying(false);
+  };
+
+  const toggleVideo = () => {
+    if (isPlaying) {
+      pauseVideo();
+    } else {
+      playVideo();
+    }
+  };
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={isPlaying ? `Pause ${label}` : `Play ${label}`}
+      onMouseEnter={playVideo}
+      onMouseLeave={pauseVideo}
+      onFocus={playVideo}
+      onBlur={pauseVideo}
+      onClick={toggleVideo}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleVideo();
+        }
+      }}
+      className="relative size-full cursor-pointer"
+    >
+      <video
+        ref={videoRef}
+        src={src}
+        poster={getVideoThumbnailUrl(src, 800)}
+        muted
+        loop
+        playsInline
+        preload="none"
+        className="size-full object-cover"
+      />
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute right-2.5 bottom-2.5 bg-black/60 px-2 py-0.5 text-[10px] font-medium tracking-[0.08em] uppercase text-white/90 transition-opacity duration-200 ${
+          isPlaying ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        ▶ Video
+      </span>
+    </div>
+  );
+}
 
 interface WorksListProps {
   data: PortfolioData;
@@ -75,13 +150,20 @@ const WorksList = ({ data, activeCategory }: WorksListProps) => {
             className="flex flex-col gap-3 motion-safe:opacity-0"
           >
             <div className="relative aspect-3/2 w-full overflow-hidden bg-[#111111]">
-              <Image
-                src={artwork.mediaUrl}
-                alt={artwork.title ?? `Work ${index + 1}`}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover"
-              />
+              {artwork.mediaType === "video" ? (
+                <WorkVideo
+                  src={artwork.mediaUrl}
+                  label={artwork.title ?? `Work ${index + 1}`}
+                />
+              ) : (
+                <Image
+                  src={artwork.mediaUrl}
+                  alt={artwork.title ?? `Work ${index + 1}`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover"
+                />
+              )}
             </div>
             {(artwork.title || artwork.info) && (
               <figcaption className="flex flex-col gap-0.5">

@@ -1,5 +1,6 @@
 "use client";
 
+import { getVideoThumbnailUrl } from "@/lib/cloudinary";
 import { PortfolioData } from "@/types/portfolio";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -19,7 +20,7 @@ const CARD_WIDTH_CLASS = "w-[84vw] md:w-[min(48vw,85vh)]";
 const SIDE_COLUMN_WIDTH_CLASS = "w-[calc((100vw-min(48vw,85vh))/2.5-4.5rem)]";
 
 const ImageShowcase = ({ data }: ImageShowcaseProps) => {
-  const images = data.artworks.filter((art) => art.mediaType === "image");
+  const works = data.artworks;
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const jumpToRef = useRef<((index: number) => void) | null>(null);
@@ -28,7 +29,7 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
     () => {
       const section = sectionRef.current;
       const stage = stageRef.current;
-      if (!section || !stage || images.length === 0) return;
+      if (!section || !stage || works.length === 0) return;
 
       const cards = gsap.utils.toArray<HTMLElement>("[data-showcase-card]");
       const titleRows = gsap.utils.toArray<HTMLElement>(
@@ -107,6 +108,17 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
                 autoAlpha: cardAlpha,
                 zIndex: Math.round(count - absOffset),
               });
+
+              const video = cards[i].querySelector("video");
+              if (video) {
+                if (absOffset <= 0.6) {
+                  if (video.paused) {
+                    void video.play().catch(() => {});
+                  }
+                } else if (!video.paused) {
+                  video.pause();
+                }
+              }
 
               // Side lists: exactly 5 visible at rest (-2, -1, 0, +1, +2)
               const textY = offset * TEXT_ROW_GAP;
@@ -255,10 +267,10 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
         },
       );
     },
-    { scope: sectionRef, dependencies: [images.length] },
+    { scope: sectionRef, dependencies: [works.length] },
   );
 
-  if (images.length === 0) {
+  if (works.length === 0) {
     return (
       <section className="flex h-screen w-full items-center justify-center bg-[#1B1B1B] px-6 text-center">
         <p className="text-xs tracking-[0.08em] uppercase text-white/50">
@@ -278,9 +290,9 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
         aria-label="Work titles"
         className={`pointer-events-none fixed top-1/2 left-6 z-20 hidden -translate-y-1/2 md:block lg:left-8 ${SIDE_COLUMN_WIDTH_CLASS}`}
       >
-        {images.map((image, index) => (
+        {works.map((work, index) => (
           <button
-            key={`title-${image.mediaUrl}-${index}`}
+            key={`title-${work.mediaUrl}-${index}`}
             type="button"
             data-showcase-title
             onClick={() => jumpToRef.current?.(index)}
@@ -297,7 +309,7 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
               {String(index + 1).padStart(2, "0")}
             </span>
             <span className="truncate">
-              {image.title ?? `Work ${index + 1}`}
+              {work.title ?? `Work ${index + 1}`}
             </span>
           </button>
         ))}
@@ -308,21 +320,35 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
         className="relative flex h-full w-full items-center justify-center"
         style={{ transformStyle: "preserve-3d" }}
       >
-        {images.map((image, index) => (
+        {works.map((work, index) => (
           <div
-            key={`card-${image.mediaUrl}-${index}`}
+            key={`card-${work.mediaUrl}-${index}`}
             data-showcase-card
             className={`absolute aspect-video ${CARD_WIDTH_CLASS} overflow-hidden bg-[#111111] will-change-transform`}
           >
-            <Image
-              src={image.mediaUrl}
-              alt={image.title ?? `Work ${index + 1}`}
-              fill
-              sizes="(max-width: 768px) 84vw, 48vw"
-              loading="eager"
-              className="object-cover select-none"
-              draggable={false}
-            />
+            {work.mediaType === "video" ? (
+              <video
+                src={work.mediaUrl}
+                poster={getVideoThumbnailUrl(work.mediaUrl, 1280)}
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label={work.title ?? `Work ${index + 1}`}
+                className="size-full object-cover select-none"
+                draggable={false}
+              />
+            ) : (
+              <Image
+                src={work.mediaUrl}
+                alt={work.title ?? `Work ${index + 1}`}
+                fill
+                sizes="(max-width: 768px) 84vw, 48vw"
+                loading="eager"
+                className="object-cover select-none"
+                draggable={false}
+              />
+            )}
           </div>
         ))}
       </div>
@@ -331,15 +357,15 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
         aria-label="Work information"
         className={`pointer-events-none fixed top-1/2 right-6 z-20 hidden -translate-y-1/2 md:block lg:right-8 ${SIDE_COLUMN_WIDTH_CLASS}`}
       >
-        {images.map((image, index) => (
+        {works.map((work, index) => (
           <button
-            key={`info-${image.mediaUrl}-${index}`}
+            key={`info-${work.mediaUrl}-${index}`}
             type="button"
             data-showcase-info
             onClick={() => jumpToRef.current?.(index)}
             className="pointer-events-auto absolute top-0 right-0 flex w-full origin-right items-center justify-end text-right text-[12px] font-medium tracking-[0.08em] uppercase text-white will-change-transform"
           >
-            <span className="truncate">{image.info ?? ""}</span>
+            <span className="truncate">{work.info ?? ""}</span>
           </button>
         ))}
       </div>
