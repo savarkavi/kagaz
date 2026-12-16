@@ -15,7 +15,7 @@ const WorksView = ({ data }: WorksViewProps) => {
   const uniqueCategories = Array.from(
     new Set(
       data.artworks
-        .map((art) => art.category?.trim())
+        .map((art) => art.category?.trim().toLowerCase())
         .filter((cat): cat is string => Boolean(cat)),
     ),
   );
