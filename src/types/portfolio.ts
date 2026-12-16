@@ -31,4 +31,5 @@ export interface TemplateProps {
   data: PortfolioData;
   basePath: string;
   subpage?: string;
+  isPreview?: boolean;
 }

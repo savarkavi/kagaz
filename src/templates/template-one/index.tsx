@@ -7,13 +7,18 @@ import Header from "./components/header";
 import Footer from "./components/footer";
 import { TemplateProps } from "@/types/portfolio";
 
-const TemplateOne = ({ data, basePath, subpage }: TemplateProps) => {
+const TemplateOne = ({
+  data,
+  basePath,
+  subpage,
+  isPreview = false,
+}: TemplateProps) => {
   const renderPage = () => {
     switch (subpage) {
       case undefined:
         return (
           <main className="w-full">
-            <IntroLoader />
+            {!isPreview && <IntroLoader />}
             <ImageShowcase data={data} />
           </main>
         );
