@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useQuery } from "convex/react";
 import { Images, Settings, User } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
+import { getTemplateMeta } from "@/lib/portfolio-templates";
+import ArtistProfileForm from "@/components/editor/artist-profile-form";
 import EditorHeader from "@/components/editor/editor-header";
 import PortfolioSettingsForm from "@/components/editor/portfolio-settings-form";
 import { buttonVariants } from "@/components/ui/button";
@@ -80,6 +82,8 @@ export default function EditorContainer({ projectId }: EditorContainerProps) {
     );
   }
 
+  const template = getTemplateMeta(portfolio.templateId);
+
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-20 pt-24">
       <EditorHeader portfolio={portfolio} />
@@ -105,22 +109,10 @@ export default function EditorContainer({ projectId }: EditorContainerProps) {
           </TabsList>
 
           <TabsContent value="profile">
-            <Card>
-              <CardHeader>
-                <CardTitle>Artist Profile</CardTitle>
-                <CardDescription>
-                  Name, bio, portrait, logo, and social links shown on your
-                  portfolio.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="text-sm text-muted-foreground">
-                Profile form will go here (Step 3). Currently saved artist name:{" "}
-                <span className="font-medium text-foreground">
-                  {portfolio.artistName}
-                </span>
-                .
-              </CardContent>
-            </Card>
+            <ArtistProfileForm
+              portfolio={portfolio}
+              features={template.features.profile}
+            />
           </TabsContent>
 
           <TabsContent value="artworks">
