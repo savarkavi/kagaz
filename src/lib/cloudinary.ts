@@ -22,6 +22,7 @@ export const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 export function validateMediaFile(
   file: File,
   kind: UploadKind,
+  allowedMediaTypes: readonly ("image" | "video")[] = ["image", "video"],
 ): "image" | "video" {
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
@@ -36,8 +37,23 @@ export function validateMediaFile(
     return "image";
   }
 
+  const allowImages = allowedMediaTypes.includes("image");
+  const allowVideos = allowedMediaTypes.includes("video");
+
+  if (isImage && !allowImages) {
+    throw new Error("This template does not accept image files.");
+  }
+
+  if (isVideo && !allowVideos) {
+    throw new Error("This template only accepts image files.");
+  }
+
   if (!isImage && !isVideo) {
-    throw new Error("Please select an image or video file.");
+    throw new Error(
+      allowVideos
+        ? "Please select an image or video file."
+        : "Please select an image file.",
+    );
   }
 
   if (isImage && file.size > MAX_IMAGE_BYTES) {
@@ -56,10 +72,15 @@ export function uploadToCloudinary(
   sig: CloudinarySignature,
   options: {
     kind: UploadKind;
+    allowedMediaTypes?: readonly ("image" | "video")[];
     onProgress?: (percent: number) => void;
   },
 ): Promise<UploadedMedia> {
-  const resourceType = validateMediaFile(file, options.kind);
+  const resourceType = validateMediaFile(
+    file,
+    options.kind,
+    options.allowedMediaTypes,
+  );
 
   const formData = new FormData();
   // Envelope fields (NOT included in signature)
