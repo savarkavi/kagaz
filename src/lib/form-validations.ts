@@ -117,7 +117,6 @@ export const artworkSchema = z.object({
 });
 
 export const artworksUpdateSchema = z.object({
-  useArtworkCategories: z.boolean(),
   artworks: z
     .array(artworkSchema)
     .max(50, "You can add up to 50 artworks per portfolio."),

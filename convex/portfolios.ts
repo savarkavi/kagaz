@@ -78,7 +78,6 @@ export const createPortfolio = mutation({
       slug: slug,
       isPublished: false,
       artistName: user.name,
-      useArtworkCategories: false,
       artworks: [],
     });
   },
@@ -361,14 +360,12 @@ export const updateArtistProfile = mutation({
 export const updateArtworks = mutation({
   args: {
     portfolioId: v.id("portfolios"),
-    useArtworkCategories: v.boolean(),
     artworks: v.array(artworkValidator),
   },
   handler: async (ctx, args) => {
     const { portfolio } = await requireOwnedPortfolio(ctx, args.portfolioId);
 
     const parsed = artworksUpdateSchema.safeParse({
-      useArtworkCategories: args.useArtworkCategories,
       artworks: args.artworks.map((a) => ({
         mediaUrl: a.mediaUrl,
         mediaType: a.mediaType,
@@ -408,7 +405,6 @@ export const updateArtworks = mutation({
       }));
 
     await ctx.db.patch("portfolios", portfolio._id, {
-      useArtworkCategories: parsed.data.useArtworkCategories,
       artworks: cleanedArtworks,
     });
 

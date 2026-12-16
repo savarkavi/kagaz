@@ -59,7 +59,6 @@ export default defineSchema({
     artistPortrait: v.optional(artistPortraitValidator),
     artistLogo: v.optional(artistLogoValidator),
     artistSocials: v.optional(v.array(socialLinkValidator)),
-    useArtworkCategories: v.boolean(),
     artworks: v.array(artworkValidator),
     customFields: v.optional(v.any()),
   })
