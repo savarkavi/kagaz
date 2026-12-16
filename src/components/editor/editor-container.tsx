@@ -6,6 +6,7 @@ import { Images, Settings, User } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { getTemplateMeta } from "@/lib/portfolio-templates";
 import ArtistProfileForm from "@/components/editor/artist-profile-form";
+import ArtworksForm from "@/components/editor/artworks-form";
 import EditorHeader from "@/components/editor/editor-header";
 import PortfolioSettingsForm from "@/components/editor/portfolio-settings-form";
 import { buttonVariants } from "@/components/ui/button";
@@ -116,23 +117,10 @@ export default function EditorContainer({ projectId }: EditorContainerProps) {
           </TabsContent>
 
           <TabsContent value="artworks">
-            <Card>
-              <CardHeader>
-                <CardTitle>Artworks</CardTitle>
-                <CardDescription>
-                  Upload, organize, and reorder the images and videos in your
-                  portfolio.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="text-sm text-muted-foreground">
-                Artworks manager will go here (Step 3). Currently{" "}
-                <span className="font-medium text-foreground">
-                  {portfolio.artworks.length}
-                </span>{" "}
-                {portfolio.artworks.length === 1 ? "artwork" : "artworks"}{" "}
-                saved.
-              </CardContent>
-            </Card>
+            <ArtworksForm
+              portfolio={portfolio}
+              features={template.features.artworks}
+            />
           </TabsContent>
 
           <TabsContent value="settings">
