@@ -9,15 +9,22 @@ import { PortfolioData } from "@/types/portfolio";
 interface HeaderProps {
   data: PortfolioData;
   basePath: string;
+  subpage?: string;
+  isPreview?: boolean;
 }
 
-const Header = ({ data, basePath }: HeaderProps) => {
+const Header = ({
+  data,
+  basePath,
+  subpage,
+  isPreview = false,
+}: HeaderProps) => {
   const pathname = usePathname();
 
   const items = [
-    { label: "Home", href: basePath },
-    { label: "Works", href: `${basePath}/works` },
-    { label: "About", href: `${basePath}/about` },
+    { label: "Home", href: basePath, subpage: undefined },
+    { label: "Works", href: `${basePath}/works`, subpage: "works" },
+    { label: "About", href: `${basePath}/about`, subpage: "about" },
   ];
 
   return (
@@ -44,7 +51,9 @@ const Header = ({ data, basePath }: HeaderProps) => {
         className="pointer-events-auto flex items-center gap-5 sm:gap-7"
       >
         {items.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = isPreview
+            ? subpage === item.subpage
+            : pathname === item.href;
 
           return (
             <RollLink

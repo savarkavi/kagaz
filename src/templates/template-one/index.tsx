@@ -36,7 +36,12 @@ const TemplateOne = ({
 
   return (
     <div className="min-h-screen bg-[#1B1B1B] text-white">
-      <Header data={data} basePath={basePath} />
+      <Header
+        data={data}
+        basePath={basePath}
+        subpage={subpage}
+        isPreview={isPreview}
+      />
       {renderPage()}
       <Footer data={data} />
     </div>
