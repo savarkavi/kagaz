@@ -28,6 +28,16 @@ export const socialLinkSchema = z.object({
     .refine(isSafeHttpUrl, "Please enter a valid http(s) URL."),
 });
 
+const RESERVED_SLUGS = new Set([
+  "api",
+  "dashboard",
+  "editor",
+  "preview",
+  "sign-in",
+  "sign-up",
+  "templates",
+]);
+
 export const slugSchema = z
   .string()
   .trim()
@@ -37,6 +47,10 @@ export const slugSchema = z
   .regex(
     /^[a-z0-9-]+$/,
     "Only lowercase letters, numbers, and hyphens (-) are allowed.",
+  )
+  .refine(
+    (slug) => !RESERVED_SLUGS.has(slug),
+    "This URL slug is reserved. Please choose another one.",
   );
 
 export const createPortfolioSchema = z.object({
