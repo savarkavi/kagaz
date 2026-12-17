@@ -100,7 +100,7 @@ export default function EditorHeader({ portfolio }: EditorHeaderProps) {
             </Link>
           ) : (
             <Link
-              href={`/templates/${portfolio.templateId}`}
+              href={`/preview/${portfolio._id}`}
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
@@ -108,7 +108,7 @@ export default function EditorHeader({ portfolio }: EditorHeaderProps) {
                 "h-9 rounded-lg px-3.5",
               )}
             >
-              Preview Template
+              Preview Draft
               <ExternalLink aria-hidden="true" className="size-3.5" />
             </Link>
           )}
