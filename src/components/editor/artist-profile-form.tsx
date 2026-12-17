@@ -7,10 +7,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import type * as z from "zod";
 import { api } from "../../../convex/_generated/api";
 import type { Doc } from "../../../convex/_generated/dataModel";
-import {
-  artistProfileSchema,
-  SOCIAL_PLATFORMS,
-} from "@/lib/form-validations";
+import { artistProfileSchema, SOCIAL_PLATFORMS } from "@/lib/form-validations";
 import type { ProfileFeatures } from "@/lib/portfolio-templates";
 import type { SocialPlatform } from "@/types/portfolio";
 import { handleConvexError } from "@/lib/utils";
@@ -127,9 +124,11 @@ export default function ArtistProfileForm({
   });
 
   const isUploadingMedia = activeUploads > 0;
+  const hasAboutSection = features.email || features.bio || features.portrait;
 
   return (
     <form
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -139,11 +138,17 @@ export default function ArtistProfileForm({
     >
       <Card>
         <CardHeader className="border-b">
-          <CardTitle>Identity &amp; Bio</CardTitle>
-          <CardDescription>
-            Information displayed in your portfolio&apos;s header, about page,
-            and footer.
-          </CardDescription>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <CardTitle>Header &amp; Footer</CardTitle>
+              <CardDescription className="mt-1">
+                Shown across every page of your portfolio.
+              </CardDescription>
+            </div>
+            <span className="shrink-0 rounded-full border bg-muted/40 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+              Global
+            </span>
+          </div>
         </CardHeader>
 
         <CardContent className="pt-6">
@@ -242,7 +247,203 @@ export default function ArtistProfileForm({
                   }}
                 </form.Field>
               )}
+            </div>
 
+            {features.logo && (
+              <form.Field name="artistLogo">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
+
+                  return (
+                    <div className="flex flex-col gap-1.5">
+                      <ImageUploadField
+                        portfolioId={portfolio._id}
+                        kind="logo"
+                        label="Logo"
+                        description="Transparent PNG or SVG works best (max 10 MB)."
+                        value={field.state.value}
+                        onChange={(next) => field.handleChange(next)}
+                        onUploadingChange={handleUploadingChange}
+                      />
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </div>
+                  );
+                }}
+              </form.Field>
+            )}
+
+            {features.socials && (
+              <div className="flex flex-col gap-3">
+                <div>
+                  <p className="text-xs font-medium">Social Links</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Add up to 6 social profiles (one per platform).
+                  </p>
+                </div>
+
+                <form.Field name="artistSocials" mode="array">
+                  {(arrayField) => {
+                    const usedPlatforms = new Set(
+                      arrayField.state.value.map((item) => item.platform),
+                    );
+                    const nextAvailablePlatform = SOCIAL_PLATFORMS.find(
+                      (platform) => !usedPlatforms.has(platform),
+                    );
+                    const arrayInvalid =
+                      arrayField.state.meta.isTouched &&
+                      !arrayField.state.meta.isValid;
+
+                    return (
+                      <div className="flex flex-col gap-3">
+                        {arrayField.state.value.length === 0 ? (
+                          <p className="rounded-lg border border-dashed px-4 py-5 text-center text-xs text-muted-foreground">
+                            No social links added yet.
+                          </p>
+                        ) : (
+                          <div className="flex flex-col gap-2.5">
+                            {arrayField.state.value.map((_, index) => (
+                              <div
+                                key={index}
+                                className="flex flex-col gap-2 rounded-lg border bg-muted/20 p-3 sm:flex-row sm:items-start"
+                              >
+                                <form.Field
+                                  name={`artistSocials[${index}].platform`}
+                                >
+                                  {(platformField) => (
+                                    <select
+                                      aria-label="Social platform"
+                                      value={platformField.state.value}
+                                      onBlur={platformField.handleBlur}
+                                      onChange={(event) =>
+                                        platformField.handleChange(
+                                          event.target.value as SocialPlatform,
+                                        )
+                                      }
+                                      className="h-10 w-full shrink-0 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:w-40"
+                                    >
+                                      {SOCIAL_PLATFORMS.map((platform) => (
+                                        <option
+                                          key={platform}
+                                          value={platform}
+                                          disabled={
+                                            usedPlatforms.has(platform) &&
+                                            platform !==
+                                              platformField.state.value
+                                          }
+                                        >
+                                          {PLATFORM_LABELS[platform]}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  )}
+                                </form.Field>
+
+                                <form.Field
+                                  name={`artistSocials[${index}].url`}
+                                >
+                                  {(urlField) => {
+                                    const isInvalid =
+                                      urlField.state.meta.isTouched &&
+                                      !urlField.state.meta.isValid;
+
+                                    return (
+                                      <div className="flex flex-1 flex-col gap-1">
+                                        <Input
+                                          type="url"
+                                          aria-label="Social profile URL"
+                                          value={urlField.state.value}
+                                          onBlur={urlField.handleBlur}
+                                          onChange={(event) =>
+                                            urlField.handleChange(
+                                              event.target.value,
+                                            )
+                                          }
+                                          aria-invalid={isInvalid}
+                                          placeholder="https://instagram.com/yourhandle"
+                                          className="h-10 rounded-lg bg-background px-3 text-sm"
+                                        />
+                                        {isInvalid && (
+                                          <FieldError
+                                            errors={urlField.state.meta.errors}
+                                          />
+                                        )}
+                                      </div>
+                                    );
+                                  }}
+                                </form.Field>
+
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label="Remove social link"
+                                  onClick={() => arrayField.removeValue(index)}
+                                  className="h-10 w-10 shrink-0 rounded-lg text-muted-foreground hover:text-destructive"
+                                >
+                                  <Trash2
+                                    aria-hidden="true"
+                                    className="size-4"
+                                  />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {arrayInvalid && (
+                          <FieldError errors={arrayField.state.meta.errors} />
+                        )}
+
+                        <div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={!nextAvailablePlatform}
+                            onClick={() => {
+                              if (!nextAvailablePlatform) return;
+                              arrayField.pushValue({
+                                platform: nextAvailablePlatform,
+                                url: "",
+                              });
+                            }}
+                            className="h-9 rounded-lg px-3.5 text-xs"
+                          >
+                            <Plus aria-hidden="true" className="size-3.5" />
+                            Add Social Link
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  }}
+                </form.Field>
+              </div>
+            )}
+          </FieldGroup>
+        </CardContent>
+      </Card>
+
+      {hasAboutSection && (
+        <Card>
+          <CardHeader className="border-b">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <CardTitle>About Page</CardTitle>
+                <CardDescription className="mt-1">
+                  Your bio, portrait, and direct contact email.
+                </CardDescription>
+              </div>
+              <span className="shrink-0 rounded-full border bg-muted/40 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                /about
+              </span>
+            </div>
+          </CardHeader>
+
+          <CardContent className="pt-6">
+            <FieldGroup className="gap-5">
               {features.email && (
                 <form.Field name="artistEmail">
                   {(field) => {
@@ -275,75 +476,48 @@ export default function ArtistProfileForm({
                   }}
                 </form.Field>
               )}
-            </div>
 
-            {features.bio && (
-              <form.Field name="artistBio">
-                {(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid;
+              {features.bio && (
+                <form.Field name="artistBio">
+                  {(field) => {
+                    const isInvalid =
+                      field.state.meta.isTouched && !field.state.meta.isValid;
 
-                  return (
-                    <Field data-invalid={isInvalid} className="gap-1.5">
-                      <div className="flex items-center justify-between">
-                        <FieldLabel htmlFor={field.name} className="text-xs">
-                          Bio
-                        </FieldLabel>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          {field.state.value.length} / 2000
-                        </span>
-                      </div>
-                      <Textarea
-                        id={field.name}
-                        name={field.name}
-                        rows={6}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) =>
-                          field.handleChange(event.target.value)
-                        }
-                        aria-invalid={isInvalid}
-                        placeholder="Write a short biography. Separate paragraphs with a blank line."
-                      />
-                      <FieldDescription className="text-xs">
-                        Separate paragraphs with an empty line — templates
-                        format each paragraph automatically.
-                      </FieldDescription>
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-            )}
-          </FieldGroup>
-        </CardContent>
-      </Card>
+                    return (
+                      <Field data-invalid={isInvalid} className="gap-1.5">
+                        <div className="flex items-center justify-between">
+                          <FieldLabel htmlFor={field.name} className="text-xs">
+                            Bio
+                          </FieldLabel>
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            {field.state.value.length} / 2000
+                          </span>
+                        </div>
+                        <Textarea
+                          id={field.name}
+                          name={field.name}
+                          rows={6}
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={(event) =>
+                            field.handleChange(event.target.value)
+                          }
+                          aria-invalid={isInvalid}
+                          placeholder="Write a short biography. Separate paragraphs with a blank line."
+                        />
+                        <FieldDescription className="text-xs">
+                          Separate paragraphs with an empty line — templates
+                          format each paragraph automatically.
+                        </FieldDescription>
+                        {isInvalid && (
+                          <FieldError errors={field.state.meta.errors} />
+                        )}
+                      </Field>
+                    );
+                  }}
+                </form.Field>
+              )}
 
-      {(features.portrait || features.logo) && (
-        <Card>
-          <CardHeader className="border-b">
-            <CardTitle>
-              {features.portrait && features.logo
-                ? "Portrait & Logo"
-                : features.portrait
-                  ? "Portrait"
-                  : "Logo"}
-            </CardTitle>
-            <CardDescription>
-              {features.portrait && features.logo
-                ? "Upload a portrait and an optional logo mark (max 10 MB each)."
-                : "Upload an image file (max 10 MB)."}
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="pt-6">
-            <div
-              className={`grid grid-cols-1 gap-5 ${
-                features.portrait && features.logo ? "sm:grid-cols-2" : ""
-              }`}
-            >
               {features.portrait && (
                 <form.Field name="artistPortrait">
                   {(field) => {
@@ -369,186 +543,14 @@ export default function ArtistProfileForm({
                   }}
                 </form.Field>
               )}
-
-              {features.logo && (
-                <form.Field name="artistLogo">
-                  {(field) => {
-                    const isInvalid =
-                      field.state.meta.isTouched && !field.state.meta.isValid;
-
-                    return (
-                      <div className="flex flex-col gap-1.5">
-                        <ImageUploadField
-                          portfolioId={portfolio._id}
-                          kind="logo"
-                          label="Logo"
-                          description="Transparent PNG or SVG works best."
-                          value={field.state.value}
-                          onChange={(next) => field.handleChange(next)}
-                          onUploadingChange={handleUploadingChange}
-                        />
-                        {isInvalid && (
-                          <FieldError errors={field.state.meta.errors} />
-                        )}
-                      </div>
-                    );
-                  }}
-                </form.Field>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {features.socials && (
-        <Card>
-          <CardHeader className="border-b">
-            <CardTitle>Social Links</CardTitle>
-            <CardDescription>
-              Add up to 6 social profiles (one per platform).
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="pt-6">
-            <form.Field name="artistSocials" mode="array">
-              {(arrayField) => {
-                const usedPlatforms = new Set(
-                  arrayField.state.value.map((item) => item.platform),
-                );
-                const nextAvailablePlatform = SOCIAL_PLATFORMS.find(
-                  (platform) => !usedPlatforms.has(platform),
-                );
-                const arrayInvalid =
-                  arrayField.state.meta.isTouched &&
-                  !arrayField.state.meta.isValid;
-
-                return (
-                  <div className="flex flex-col gap-4">
-                    {arrayField.state.value.length === 0 ? (
-                      <p className="rounded-lg border border-dashed px-4 py-6 text-center text-xs text-muted-foreground">
-                        No social links added yet.
-                      </p>
-                    ) : (
-                      <div className="flex flex-col gap-3">
-                        {arrayField.state.value.map((social, index) => (
-                          <div
-                            key={`${social.platform}-${index}`}
-                            className="flex flex-col gap-2 rounded-lg border bg-muted/20 p-3 sm:flex-row sm:items-start"
-                          >
-                            <form.Field
-                              name={`artistSocials[${index}].platform`}
-                            >
-                              {(platformField) => (
-                                <select
-                                  aria-label="Social platform"
-                                  value={platformField.state.value}
-                                  onBlur={platformField.handleBlur}
-                                  onChange={(event) =>
-                                    platformField.handleChange(
-                                      event.target.value as SocialPlatform,
-                                    )
-                                  }
-                                  className="h-10 w-full shrink-0 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:w-40"
-                                >
-                                  {SOCIAL_PLATFORMS.map((platform) => (
-                                    <option
-                                      key={platform}
-                                      value={platform}
-                                      disabled={
-                                        usedPlatforms.has(platform) &&
-                                        platform !== platformField.state.value
-                                      }
-                                    >
-                                      {PLATFORM_LABELS[platform]}
-                                    </option>
-                                  ))}
-                                </select>
-                              )}
-                            </form.Field>
-
-                            <form.Field name={`artistSocials[${index}].url`}>
-                              {(urlField) => {
-                                const isInvalid =
-                                  urlField.state.meta.isTouched &&
-                                  !urlField.state.meta.isValid;
-
-                                return (
-                                  <div className="flex flex-1 flex-col gap-1">
-                                    <Input
-                                      type="url"
-                                      aria-label="Social profile URL"
-                                      value={urlField.state.value}
-                                      onBlur={urlField.handleBlur}
-                                      onChange={(event) =>
-                                        urlField.handleChange(
-                                          event.target.value,
-                                        )
-                                      }
-                                      aria-invalid={isInvalid}
-                                      placeholder="https://instagram.com/yourhandle"
-                                      className="h-10 rounded-lg bg-background px-3 text-sm"
-                                    />
-                                    {isInvalid && (
-                                      <FieldError
-                                        errors={urlField.state.meta.errors}
-                                      />
-                                    )}
-                                  </div>
-                                );
-                              }}
-                            </form.Field>
-
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              aria-label="Remove social link"
-                              onClick={() => arrayField.removeValue(index)}
-                              className="h-10 w-10 shrink-0 rounded-lg text-muted-foreground hover:text-destructive"
-                            >
-                              <Trash2 aria-hidden="true" className="size-4" />
-                            </Button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {arrayInvalid && (
-                      <FieldError errors={arrayField.state.meta.errors} />
-                    )}
-
-                    <div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={!nextAvailablePlatform}
-                        onClick={() => {
-                          if (!nextAvailablePlatform) return;
-                          arrayField.pushValue({
-                            platform: nextAvailablePlatform,
-                            url: "",
-                          });
-                        }}
-                        className="h-9 rounded-lg px-3.5 text-xs"
-                      >
-                        <Plus aria-hidden="true" className="size-3.5" />
-                        Add Social Link
-                      </Button>
-                    </div>
-                  </div>
-                );
-              }}
-            </form.Field>
+            </FieldGroup>
           </CardContent>
         </Card>
       )}
 
       <Separator />
 
-      <form.Subscribe
-        selector={(state) => [state.isDirty, state.isSubmitting]}
-      >
+      <form.Subscribe selector={(state) => [state.isDirty, state.isSubmitting]}>
         {([isDirty, isSubmitting]) => (
           <div className="flex items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground">
