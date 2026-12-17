@@ -85,18 +85,33 @@ export default function EditorHeader({ portfolio }: EditorHeaderProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Link
-            href={`/templates/${portfolio.templateId}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "default" }),
-              "h-9 rounded-lg px-3.5",
-            )}
-          >
-            Preview Template
-            <ExternalLink aria-hidden="true" className="size-3.5" />
-          </Link>
+          {portfolio.isPublished ? (
+            <Link
+              href={`/${portfolio.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "default" }),
+                "h-9 rounded-lg px-3.5",
+              )}
+            >
+              View Live
+              <ExternalLink aria-hidden="true" className="size-3.5" />
+            </Link>
+          ) : (
+            <Link
+              href={`/templates/${portfolio.templateId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "default" }),
+                "h-9 rounded-lg px-3.5",
+              )}
+            >
+              Preview Template
+              <ExternalLink aria-hidden="true" className="size-3.5" />
+            </Link>
+          )}
 
           <Button
             type="button"
