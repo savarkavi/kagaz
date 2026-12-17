@@ -40,11 +40,16 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   );
 }
 
-function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+function TabsContent({
+  className,
+  keepMounted = true,
+  ...props
+}: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("outline-none", className)}
+      keepMounted={keepMounted}
+      className={cn("outline-none data-[hidden]:hidden", className)}
       {...props}
     />
   );
