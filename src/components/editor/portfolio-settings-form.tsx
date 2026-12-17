@@ -113,6 +113,7 @@ export default function PortfolioSettingsForm({
 
         <CardContent className="pt-6">
           <form
+            noValidate
             onSubmit={(event) => {
               event.preventDefault();
               event.stopPropagation();
