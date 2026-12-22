@@ -5,7 +5,7 @@ import { Button } from "../ui/button";
 
 const Header = () => {
   return (
-    <header className="flex fixed top-0 w-full justify-end items-center px-4 py-1 gap-4 border-b">
+    <header className="fixed top-0 z-40 flex w-full items-center justify-end gap-4 border-b bg-background/95 px-4 py-1 backdrop-blur-xs">
       <div className="max-w-5xl mx-auto w-full flex items-center justify-between">
         <div className="relative w-12 h-12">
           <Image
