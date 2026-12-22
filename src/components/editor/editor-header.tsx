@@ -7,6 +7,7 @@ import { useMutation } from "convex/react";
 import { ArrowLeft, ExternalLink, Globe, Loader2 } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Doc } from "../../../convex/_generated/dataModel";
+import { getMissingPublishFields } from "@/lib/portfolio-templates";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { cn, handleConvexError } from "@/lib/utils";
@@ -20,8 +21,20 @@ export default function EditorHeader({ portfolio }: EditorHeaderProps) {
   const togglePublish = useMutation(api.portfolios.togglePublish);
 
   const handleTogglePublish = async () => {
-    setIsTogglingPublish(true);
     const nextState = !portfolio.isPublished;
+
+    if (nextState) {
+      const missingFields = getMissingPublishFields(portfolio);
+      if (missingFields.length > 0) {
+        toast.add({
+          type: "error",
+          description: `Complete all required fields before publishing.`,
+        });
+        return;
+      }
+    }
+
+    setIsTogglingPublish(true);
 
     try {
       await togglePublish({
