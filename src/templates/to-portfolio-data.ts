@@ -8,8 +8,13 @@ function getRecord(value: unknown): Record<string, unknown> {
   return {};
 }
 
+export type PortfolioSource = Omit<
+  Doc<"portfolios">,
+  "userId" | "isPublished"
+>;
+
 export function toPortfolioData(
-  doc: Doc<"portfolios">,
+  doc: PortfolioSource,
   fallback: PortfolioData,
 ): PortfolioData {
   const docCustomFields = getRecord(doc.customFields);
@@ -22,7 +27,10 @@ export function toPortfolioData(
     artistPortrait: doc.artistPortrait?.url || fallback.artistPortrait,
     artistLocation: doc.artistLocation || fallback.artistLocation,
     artistLogo: doc.artistLogo?.url || fallback.artistLogo,
-    artistSocials: doc.artistSocials ?? fallback.artistSocials,
+    artistSocials:
+      doc.artistSocials && doc.artistSocials.length > 0
+        ? doc.artistSocials
+        : fallback.artistSocials,
     artworks: doc.artworks.length > 0 ? doc.artworks : fallback.artworks,
     customFields: {
       ...fallback.customFields,
