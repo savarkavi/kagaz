@@ -8,6 +8,7 @@ import {
   portfolioSettingsSchema,
   slugSchema,
 } from "../src/lib/form-validations";
+import { getMissingPublishFields } from "../src/lib/portfolio-templates";
 import { Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
 import {
@@ -198,10 +199,13 @@ export const togglePublish = mutation({
   handler: async (ctx, args) => {
     const { portfolio } = await requireOwnedPortfolio(ctx, args.portfolioId);
 
-    if (args.isPublished && !portfolio.artistName.trim()) {
-      throw new ConvexError({
-        message: "Add an artist name before publishing your portfolio.",
-      });
+    if (args.isPublished) {
+      const missingFields = getMissingPublishFields(portfolio);
+      if (missingFields.length > 0) {
+        throw new ConvexError({
+          message: `Complete all required fields before publishing: ${missingFields.join(", ")}.`,
+        });
+      }
     }
 
     await ctx.db.patch("portfolios", portfolio._id, {
@@ -335,7 +339,7 @@ export const updateArtistProfile = mutation({
       });
     }
 
-    await ctx.db.patch("portfolios", portfolio._id, {
+    const nextProfilePatch = {
       artistName: data.artistName,
       artistRole: emptyToUndefined(data.artistRole),
       artistLocation: emptyToUndefined(data.artistLocation),
@@ -345,6 +349,18 @@ export const updateArtistProfile = mutation({
       artistLogo: nextLogo,
       artistSocials:
         data.artistSocials.length > 0 ? data.artistSocials : undefined,
+    };
+
+    const shouldUnpublish =
+      portfolio.isPublished &&
+      getMissingPublishFields({
+        ...portfolio,
+        ...nextProfilePatch,
+      }).length > 0;
+
+    await ctx.db.patch("portfolios", portfolio._id, {
+      ...nextProfilePatch,
+      ...(shouldUnpublish ? { isPublished: false } : {}),
     });
 
     if (removedAssets.length > 0) {
@@ -404,8 +420,16 @@ export const updateArtworks = mutation({
         resourceType: old.mediaType,
       }));
 
+    const shouldUnpublish =
+      portfolio.isPublished &&
+      getMissingPublishFields({
+        ...portfolio,
+        artworks: cleanedArtworks,
+      }).length > 0;
+
     await ctx.db.patch("portfolios", portfolio._id, {
       artworks: cleanedArtworks,
+      ...(shouldUnpublish ? { isPublished: false } : {}),
     });
 
     if (removedAssets.length > 0) {
