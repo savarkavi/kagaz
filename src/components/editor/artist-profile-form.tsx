@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useForm } from "@tanstack/react-form";
+import { useEffect, useState } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useMutation } from "convex/react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import type * as z from "zod";
@@ -32,7 +32,7 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 
-type ArtistProfileFormValues = z.input<typeof artistProfileSchema>;
+export type ArtistProfileFormValues = z.input<typeof artistProfileSchema>;
 
 const PLATFORM_LABELS: Record<SocialPlatform, string> = {
   instagram: "Instagram",
@@ -46,6 +46,7 @@ const PLATFORM_LABELS: Record<SocialPlatform, string> = {
 interface ArtistProfileFormProps {
   portfolio: Doc<"portfolios">;
   features: ProfileFeatures;
+  onDraftChange?: (draft: ArtistProfileFormValues) => void;
 }
 
 function getDefaultValues(
@@ -72,6 +73,7 @@ function getDefaultValues(
 export default function ArtistProfileForm({
   portfolio,
   features,
+  onDraftChange,
 }: ArtistProfileFormProps) {
   const [activeUploads, setActiveUploads] = useState(0);
   const updateArtistProfile = useMutation(api.portfolios.updateArtistProfile);
@@ -123,6 +125,12 @@ export default function ArtistProfileForm({
     },
   });
 
+  const liveValues = useStore(form.store, (state) => state.values);
+
+  useEffect(() => {
+    onDraftChange?.(liveValues);
+  }, [liveValues, onDraftChange]);
+
   const isUploadingMedia = activeUploads > 0;
   const hasAboutSection = features.email || features.bio || features.portrait;
 
@@ -152,8 +160,8 @@ export default function ArtistProfileForm({
         </CardHeader>
 
         <CardContent className="pt-6">
-          <FieldGroup className="gap-5">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <FieldGroup className="gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <form.Field name="artistName">
                 {(field) => {
                   const isInvalid =

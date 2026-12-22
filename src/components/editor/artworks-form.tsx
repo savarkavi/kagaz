@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useForm } from "@tanstack/react-form";
+import { useEffect, useRef, useState } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useAction, useMutation } from "convex/react";
 import {
   ArrowDown,
@@ -39,11 +39,12 @@ import { toast } from "@/components/ui/toast";
 
 const MAX_ARTWORKS = 50;
 
-type ArtworksFormValues = z.input<typeof artworksUpdateSchema>;
+export type ArtworksFormValues = z.input<typeof artworksUpdateSchema>;
 
 interface ArtworksFormProps {
   portfolio: Doc<"portfolios">;
   features: ArtworksFeatures;
+  onDraftChange?: (draft: ArtworksFormValues) => void;
 }
 
 interface UploadProgressState {
@@ -69,6 +70,7 @@ function getDefaultValues(portfolio: Doc<"portfolios">): ArtworksFormValues {
 export default function ArtworksForm({
   portfolio,
   features,
+  onDraftChange,
 }: ArtworksFormProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -111,6 +113,12 @@ export default function ArtworksForm({
       }
     },
   });
+
+  const liveValues = useStore(form.store, (state) => state.values);
+
+  useEffect(() => {
+    onDraftChange?.(liveValues);
+  }, [liveValues, onDraftChange]);
 
   const acceptAttr = features.mediaTypes.map((type) => `${type}/*`).join(",");
 
@@ -438,9 +446,9 @@ export default function ArtworksForm({
                             key={
                               artwork.publicId ?? `${artwork.mediaUrl}-${index}`
                             }
-                            className="flex flex-col gap-4 rounded-xl border bg-muted/20 p-4 sm:flex-row"
+                            className="flex flex-col gap-3 rounded-xl border bg-muted/20 p-3.5"
                           >
-                            <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-lg border bg-background sm:w-44">
+                            <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border bg-background">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={thumbUrl}
