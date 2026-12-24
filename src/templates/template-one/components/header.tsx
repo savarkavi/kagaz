@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { IoGlobeOutline } from "react-icons/io5";
 import RollLink from "./roll-link";
@@ -35,15 +34,6 @@ const Header = ({
           <IoGlobeOutline className="size-3 shrink-0" aria-hidden="true" />
           <span>{data.artistLocation}</span>
         </span>
-      </div>
-
-      <div className="relative h-12 w-24">
-        <Image
-          src={data.artistLogo}
-          alt="logo"
-          fill
-          className="object-contain"
-        />
       </div>
 
       <nav

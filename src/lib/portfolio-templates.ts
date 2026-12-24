@@ -48,7 +48,7 @@ export const TEMPLATES: TemplateMeta[] = [
         email: true,
         bio: true,
         portrait: true,
-        logo: true,
+        logo: false,
         socials: true,
       },
       artworks: {

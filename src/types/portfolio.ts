@@ -22,7 +22,7 @@ export interface PortfolioData {
   artistLocation: string;
   artistRole: string;
   artistEmail: string;
-  artistLogo: string;
+  artistLogo?: string;
   artworks: Artwork[];
   customFields: Record<string, unknown>;
 }

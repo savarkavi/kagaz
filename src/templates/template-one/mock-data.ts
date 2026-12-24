@@ -6,7 +6,6 @@ export const TEMPLATE_ONE_MOCK_DATA: PortfolioData = {
   artistLocation: "TOKYO, JAPAN",
   artistEmail: "studio@katsushikahokusai.jp",
   artistPortrait: "/templates/template-one/painter-img.png",
-  artistLogo: "/templates/template-one/artist-logo.png",
   artistBio: [
     "Katsushika Hokusai (1760–1849) is a Tokyo-based Edo-period ukiyo-e painter, printmaker, and illustrator whose tireless devotion to draftsmanship reshaped Japanese visual art. Working under more than thirty artist names across seven decades, he continually reinvented his line, color, and composition.",
     "Over the course of his career, he created landmark series including Thirty-Six Views of Mount Fuji, The Great Wave off Kanagawa, Remarkable Views of Bridges in Various Provinces, and the multi-volume Hokusai Manga sketchbooks. Blending traditional woodblock technique with keen observation of perspective and pigment, his prints traveled far beyond Japan to inspire generations of artists worldwide.",
