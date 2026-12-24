@@ -194,11 +194,11 @@ export default function EditorContainer({ projectId }: EditorContainerProps) {
   return (
     <SidebarProvider defaultOpen={true} style={EDITOR_SIDEBAR_STYLE}>
       <Sidebar collapsible="offcanvas">
-        <SidebarHeader className="border-b p-4">
+        <SidebarHeader className="border-b px-6 py-4">
           <EditorHeader portfolio={portfolio} />
         </SidebarHeader>
 
-        <SidebarContent className="p-4">
+        <SidebarContent className="px-6 py-5 [scrollbar-gutter:stable]">
           <Tabs defaultValue="profile" onValueChange={handleTabChange}>
             <TabsList
               aria-label="Editor sections"

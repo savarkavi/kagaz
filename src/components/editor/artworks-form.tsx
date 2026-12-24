@@ -405,7 +405,8 @@ export default function ArtworksForm({
                   <CardTitle>Your Artworks</CardTitle>
                   <CardDescription>
                     Reorder works with the arrows or edit details. Leave
-                    category blank to show a work only under &ldquo;all&rdquo;.
+                    project / category blank to show a work only under
+                    &ldquo;All&rdquo;.
                   </CardDescription>
                 </CardHeader>
 
@@ -446,9 +447,9 @@ export default function ArtworksForm({
                             key={
                               artwork.publicId ?? `${artwork.mediaUrl}-${index}`
                             }
-                            className="flex flex-col gap-3 rounded-xl border bg-muted/20 p-3.5"
+                            className="flex flex-col gap-3 rounded-[10px] border bg-muted/20 p-3.5"
                           >
-                            <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border bg-background">
+                            <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-[10px] border bg-background">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={thumbUrl}
@@ -468,7 +469,7 @@ export default function ArtworksForm({
 
                             <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
                               {hasMetadataFields && (
-                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div className="flex flex-col gap-3">
                                   {features.title && (
                                     <form.Field
                                       name={`artworks[${index}].title`}
@@ -487,7 +488,10 @@ export default function ArtworksForm({
                                               htmlFor={field.name}
                                               className="text-xs"
                                             >
-                                              Title
+                                              Title{" "}
+                                              <span className="font-normal text-muted-foreground">
+                                                (optional)
+                                              </span>
                                             </FieldLabel>
                                             <Input
                                               id={field.name}
@@ -532,8 +536,8 @@ export default function ArtworksForm({
                                               htmlFor={field.name}
                                               className="text-xs"
                                             >
-                                              Category{" "}
-                                              <span className="text-muted-foreground">
+                                              Project / Category{" "}
+                                              <span className="font-normal text-muted-foreground">
                                                 (optional)
                                               </span>
                                             </FieldLabel>
@@ -549,7 +553,7 @@ export default function ArtworksForm({
                                                 )
                                               }
                                               aria-invalid={isInvalid}
-                                              placeholder="e.g. paintings"
+                                              placeholder="e.g. paintings, Project Atlas"
                                               className="h-9 rounded-lg bg-background px-3 text-sm"
                                             />
                                             {isInvalid && (
@@ -579,7 +583,10 @@ export default function ArtworksForm({
                                               htmlFor={field.name}
                                               className="text-xs"
                                             >
-                                              Category
+                                              Project / Category{" "}
+                                              <span className="font-normal text-muted-foreground">
+                                                (optional)
+                                              </span>
                                             </FieldLabel>
                                             <select
                                               id={field.name}
@@ -621,13 +628,16 @@ export default function ArtworksForm({
                                         return (
                                           <Field
                                             data-invalid={isInvalid}
-                                            className="gap-1 sm:col-span-2"
+                                            className="gap-1"
                                           >
                                             <FieldLabel
                                               htmlFor={field.name}
                                               className="text-xs"
                                             >
-                                              Info / Caption
+                                              Info / Caption{" "}
+                                              <span className="font-normal text-muted-foreground">
+                                                (optional)
+                                              </span>
                                             </FieldLabel>
                                             <Input
                                               id={field.name}
