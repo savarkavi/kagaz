@@ -47,7 +47,7 @@ const AboutBio = ({ data }: AboutBioProps) => {
               <h2 className="text-center text-[11px] tracking-[0.04em] text-white/45">
                 Socials
               </h2>
-              <ul className="mt-2.5 grid grid-cols-3 gap-x-6 gap-y-2">
+              <ul className="mt-2.5 flex max-w-68 flex-wrap items-center justify-center gap-x-6 gap-y-2">
                 {data.artistSocials.map(({ platform, url }) => (
                   <li key={`${platform}-${url}`}>
                     <RollLink

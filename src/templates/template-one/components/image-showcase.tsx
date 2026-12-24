@@ -308,9 +308,7 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
             <span className="w-5 shrink-0 tabular-nums text-white/80">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <span className="truncate">
-              {work.title ?? `Work ${index + 1}`}
-            </span>
+            {work.title && <span className="truncate">{work.title}</span>}
           </button>
         ))}
       </div>

@@ -30,7 +30,7 @@ const WorksFilter = ({
               aria-pressed={isActive}
               onClick={() => onCategoryChange(category)}
               className={cn(
-                "text-sm tracking-[0.04em] lowercase transition-colors duration-200",
+                "text-sm tracking-[0.04em] capitalize transition-colors duration-200",
                 isActive ? "text-white" : "text-white/45 hover:text-white/80",
               )}
             >
