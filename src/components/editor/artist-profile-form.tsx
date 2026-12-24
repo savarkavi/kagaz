@@ -286,7 +286,12 @@ export default function ArtistProfileForm({
             {features.socials && (
               <div className="flex flex-col gap-3">
                 <div>
-                  <p className="text-xs font-medium">Social Links</p>
+                  <p className="text-xs font-medium">
+                    Social Links{" "}
+                    <span className="font-normal text-muted-foreground">
+                      (optional)
+                    </span>
+                  </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     Add up to 6 social profiles (one per platform).
                   </p>

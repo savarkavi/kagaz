@@ -16,7 +16,9 @@ export type PortfolioSource = Omit<
 export function toPortfolioData(
   doc: PortfolioSource,
   fallback: PortfolioData,
+  options: { useFallbackForOptional?: boolean } = {},
 ): PortfolioData {
+  const { useFallbackForOptional = true } = options;
   const docCustomFields = getRecord(doc.customFields);
 
   return {
@@ -30,7 +32,9 @@ export function toPortfolioData(
     artistSocials:
       doc.artistSocials && doc.artistSocials.length > 0
         ? doc.artistSocials
-        : fallback.artistSocials,
+        : useFallbackForOptional
+          ? fallback.artistSocials
+          : [],
     artworks: doc.artworks.length > 0 ? doc.artworks : fallback.artworks,
     customFields: {
       ...fallback.customFields,

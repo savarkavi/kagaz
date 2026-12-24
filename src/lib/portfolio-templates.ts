@@ -78,7 +78,6 @@ export interface PublishCheckPortfolio {
   artistBio?: string;
   artistPortrait?: { url: string };
   artistLogo?: { url: string };
-  artistSocials?: Array<{ platform: string; url: string }>;
   artworks: Array<unknown>;
 }
 
@@ -101,12 +100,6 @@ export function getMissingPublishFields(
     missing.push("Portrait");
   }
   if (profile.logo && !portfolio.artistLogo?.url) missing.push("Logo");
-  if (
-    profile.socials &&
-    (!portfolio.artistSocials || portfolio.artistSocials.length === 0)
-  ) {
-    missing.push("Social Links");
-  }
   if (portfolio.artworks.length === 0) missing.push("At least 1 artwork");
 
   return missing;

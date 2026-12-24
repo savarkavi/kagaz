@@ -63,7 +63,9 @@ export default async function PublicPortfolioPage({
   }
 
   const TemplateComponent = entry.component;
-  const data = toPortfolioData(portfolio, entry.mockData);
+  const data = toPortfolioData(portfolio, entry.mockData, {
+    useFallbackForOptional: false,
+  });
   const subpage = page?.[0];
   const basePath = `/${portfolio.slug}`;
 
