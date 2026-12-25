@@ -1,4 +1,4 @@
-import Image from "next/image";
+import BlurImage from "./blur-image";
 
 interface AboutPortraitProps {
   src: string;
@@ -8,13 +8,12 @@ interface AboutPortraitProps {
 const AboutPortrait = ({ src, alt }: AboutPortraitProps) => {
   return (
     <div className="relative h-[60vh] w-full overflow-hidden bg-[#111111] lg:sticky lg:top-0 lg:h-screen">
-      <Image
+      <BlurImage
         src={src}
         alt={alt}
-        fill
-        priority
-        sizes="(max-width: 1024px) 100vw, 50vw"
-        className="object-cover object-[50%_25%] select-none lg:object-center"
+        width={1200}
+        loading="eager"
+        className="object-[50%_25%] select-none lg:object-center"
       />
       <div
         aria-hidden="true"

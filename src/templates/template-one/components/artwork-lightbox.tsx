@@ -2,11 +2,9 @@
 
 import { useEffect } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import {
-  getVideoThumbnailUrl,
-  optimizeCloudinaryUrl,
-} from "@/lib/cloudinary";
+import { getVideoThumbnailUrl } from "@/lib/cloudinary";
 import type { Artwork } from "@/types/portfolio";
+import BlurImage from "./blur-image";
 
 interface ArtworkLightboxProps {
   artworks: readonly Artwork[];
@@ -133,13 +131,15 @@ export default function ArtworkLightbox({
             className="max-h-[76vh] max-w-full object-contain sm:max-w-[82vw]"
           />
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <BlurImage
             key={artwork.mediaUrl}
-            src={optimizeCloudinaryUrl(artwork.mediaUrl, 1920)}
+            src={artwork.mediaUrl}
             alt={artwork.title || `Artwork ${activeIndex + 1}`}
-            className="max-h-[76vh] max-w-full object-contain select-none sm:max-w-[82vw]"
+            width={1920}
+            mode="contain"
+            loading="eager"
             draggable={false}
+            className="max-h-[76vh] max-w-full object-contain select-none sm:max-w-[82vw]"
           />
         )}
 

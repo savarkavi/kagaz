@@ -4,9 +4,9 @@ import { getVideoThumbnailUrl } from "@/lib/cloudinary";
 import type { PortfolioData } from "@/types/portfolio";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import Image from "next/image";
 import { useRef, useState } from "react";
 import ArtworkLightbox from "./artwork-lightbox";
+import BlurImage from "./blur-image";
 
 gsap.registerPlugin(useGSAP);
 
@@ -145,12 +145,11 @@ const WorksList = ({ data, activeCategory }: WorksListProps) => {
                     label={artwork.title ?? `Work ${index + 1}`}
                   />
                 ) : (
-                  <Image
+                  <BlurImage
                     src={artwork.mediaUrl}
                     alt={artwork.title ?? `Work ${index + 1}`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    width={900}
+                    className="transition-[opacity,transform] duration-500 group-hover:scale-[1.02]"
                   />
                 )}
               </button>

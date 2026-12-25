@@ -5,9 +5,9 @@ import { PortfolioData } from "@/types/portfolio";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { Observer } from "gsap/Observer";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import ArtworkLightbox from "./artwork-lightbox";
+import BlurImage from "./blur-image";
 
 gsap.registerPlugin(useGSAP, Observer);
 
@@ -376,14 +376,13 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
                 draggable={false}
               />
             ) : (
-              <Image
+              <BlurImage
                 src={work.mediaUrl}
                 alt={work.title ?? `Work ${index + 1}`}
-                fill
-                sizes="(max-width: 768px) 84vw, 48vw"
+                width={1280}
                 loading="eager"
-                className="object-cover select-none"
                 draggable={false}
+                className="select-none"
               />
             )}
           </div>

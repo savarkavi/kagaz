@@ -145,3 +145,18 @@ export function getVideoThumbnailUrl(url: string, width = 800): string {
     .replace("/video/upload/", `/video/upload/f_auto,q_auto,w_${width},so_0/`)
     .replace(/\.[a-zA-Z0-9]+$/, ".jpg");
 }
+
+export function getCloudinaryLqipUrl(url: string): string | null {
+  if (!url.includes("res.cloudinary.com")) {
+    return null;
+  }
+  if (url.includes("/video/upload/")) {
+    return url
+      .replace("/video/upload/", "/video/upload/f_auto,q_auto:low,w_40,so_0/")
+      .replace(/\.[a-zA-Z0-9]+$/, ".jpg");
+  }
+  if (url.includes("/image/upload/") || url.includes("/upload/")) {
+    return url.replace("/upload/", "/upload/f_auto,q_auto:low,w_40/");
+  }
+  return null;
+}
