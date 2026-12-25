@@ -6,7 +6,8 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { Observer } from "gsap/Observer";
 import Image from "next/image";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import ArtworkLightbox from "./artwork-lightbox";
 
 gsap.registerPlugin(useGSAP, Observer);
 
@@ -24,6 +25,20 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const jumpToRef = useRef<((index: number) => void) | null>(null);
+  const observerRef = useRef<Observer | null>(null);
+  const activeIndexRef = useRef(0);
+  const isLightboxOpenRef = useRef(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    const isOpen = lightboxIndex !== null;
+    isLightboxOpenRef.current = isOpen;
+    if (isOpen) {
+      observerRef.current?.disable();
+    } else {
+      observerRef.current?.enable();
+    }
+  }, [lightboxIndex]);
 
   useGSAP(
     () => {
@@ -79,14 +94,15 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
           };
 
           const render = () => {
+            activeIndexRef.current =
+              ((Math.round(state.progress) % count) + count) % count;
+
             for (let i = 0; i < count; i++) {
               const rawOffset = i - state.progress;
               const offset =
                 count > 2 ? gsap.utils.wrap(-half, half, rawOffset) : rawOffset;
               const absOffset = Math.abs(offset);
 
-              // Negative offset = above center -> positive rotationX (faces upward)
-              // Positive offset = below center -> negative rotationX (faces downward)
               const rotationX = reduceMotion
                 ? 0
                 : gsap.utils.clamp(-78, 78, -offset * MAX_ROTATION_X);
@@ -120,7 +136,6 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
                 }
               }
 
-              // Side lists: exactly 5 visible at rest (-2, -1, 0, +1, +2)
               const textY = offset * TEXT_ROW_GAP;
               const textAlpha =
                 absOffset >= 2.5
@@ -214,6 +229,7 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
             tolerance: 6,
             preventDefault: true,
             onChangeY: (self) => {
+              if (isLightboxOpenRef.current) return;
               const isWheel = self.event.type === "wheel";
               let delta = isWheel ? self.deltaY : -self.deltaY * 1.6;
 
@@ -229,11 +245,17 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
               scheduleSnap(isWheel ? 0.14 : 0.08);
             },
             onRelease: () => {
+              if (isLightboxOpenRef.current) return;
               scheduleSnap(0.05);
             },
           });
+          observerRef.current = observer;
+          if (isLightboxOpenRef.current) {
+            observer.disable();
+          }
 
           const handleKeyDown = (event: KeyboardEvent) => {
+            if (isLightboxOpenRef.current) return;
             if (event.key === "ArrowDown" || event.key === "PageDown") {
               event.preventDefault();
               snapCall?.kill();
@@ -259,6 +281,7 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
 
           return () => {
             jumpToRef.current = null;
+            observerRef.current = null;
             observer.kill();
             snapCall?.kill();
             window.removeEventListener("keydown", handleKeyDown);
@@ -322,7 +345,23 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
           <div
             key={`card-${work.mediaUrl}-${index}`}
             data-showcase-card
-            className={`absolute aspect-video ${CARD_WIDTH_CLASS} overflow-hidden bg-[#111111] will-change-transform`}
+            role="button"
+            tabIndex={0}
+            aria-label={`View ${work.title ?? `Work ${index + 1}`} fullscreen`}
+            onClick={() => {
+              if (activeIndexRef.current === index) {
+                setLightboxIndex(index);
+              } else {
+                jumpToRef.current?.(index);
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setLightboxIndex(index);
+              }
+            }}
+            className={`absolute aspect-video ${CARD_WIDTH_CLASS} cursor-pointer overflow-hidden bg-[#111111] will-change-transform`}
           >
             {work.mediaType === "video" ? (
               <video
@@ -367,6 +406,12 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
           </button>
         ))}
       </div>
+      <ArtworkLightbox
+        artworks={works}
+        activeIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onNavigate={setLightboxIndex}
+      />
     </section>
   );
 };

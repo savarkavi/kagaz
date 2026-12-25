@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Image from "next/image";
 import { useRef, useState } from "react";
+import ArtworkLightbox from "./artwork-lightbox";
 
 gsap.registerPlugin(useGSAP);
 
@@ -35,31 +36,11 @@ function WorkVideo({
     setIsPlaying(false);
   };
 
-  const toggleVideo = () => {
-    if (isPlaying) {
-      pauseVideo();
-    } else {
-      playVideo();
-    }
-  };
-
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-label={isPlaying ? `Pause ${label}` : `Play ${label}`}
       onMouseEnter={playVideo}
       onMouseLeave={pauseVideo}
-      onFocus={playVideo}
-      onBlur={pauseVideo}
-      onClick={toggleVideo}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          toggleVideo();
-        }
-      }}
-      className="relative size-full cursor-pointer"
+      className="relative size-full"
     >
       <video
         ref={videoRef}
@@ -69,7 +50,8 @@ function WorkVideo({
         loop
         playsInline
         preload="none"
-        className="size-full object-cover"
+        aria-label={label}
+        className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
       />
       <span
         aria-hidden="true"
@@ -90,6 +72,7 @@ interface WorksListProps {
 
 const WorksList = ({ data, activeCategory }: WorksListProps) => {
   const containerRef = useRef<HTMLElement>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const filteredArtworks =
     activeCategory === "all"
@@ -137,52 +120,66 @@ const WorksList = ({ data, activeCategory }: WorksListProps) => {
   }
 
   return (
-    <section
-      ref={containerRef}
-      aria-label="Works gallery"
-      className="mx-auto mt-14 w-full max-w-380 sm:mt-16"
-    >
-      <div className="grid grid-cols-1 gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredArtworks.map((artwork, index) => (
-          <figure
-            key={`${artwork.mediaUrl}-${index}`}
-            data-work-card
-            className="flex flex-col gap-3 motion-safe:opacity-0"
-          >
-            <div className="relative aspect-3/2 w-full overflow-hidden bg-[#111111]">
-              {artwork.mediaType === "video" ? (
-                <WorkVideo
-                  src={artwork.mediaUrl}
-                  label={artwork.title ?? `Work ${index + 1}`}
-                />
-              ) : (
-                <Image
-                  src={artwork.mediaUrl}
-                  alt={artwork.title ?? `Work ${index + 1}`}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover"
-                />
+    <>
+      <section
+        ref={containerRef}
+        aria-label="Works gallery"
+        className="mx-auto mt-14 w-full max-w-380 sm:mt-16"
+      >
+        <div className="grid grid-cols-1 gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredArtworks.map((artwork, index) => (
+            <figure
+              key={`${artwork.mediaUrl}-${index}`}
+              data-work-card
+              className="flex flex-col gap-3 motion-safe:opacity-0"
+            >
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(index)}
+                aria-label={`View ${artwork.title ?? `Work ${index + 1}`} fullscreen`}
+                className="group relative aspect-3/2 w-full cursor-pointer overflow-hidden bg-[#111111] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              >
+                {artwork.mediaType === "video" ? (
+                  <WorkVideo
+                    src={artwork.mediaUrl}
+                    label={artwork.title ?? `Work ${index + 1}`}
+                  />
+                ) : (
+                  <Image
+                    src={artwork.mediaUrl}
+                    alt={artwork.title ?? `Work ${index + 1}`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                )}
+              </button>
+              {(artwork.title || artwork.info) && (
+                <figcaption className="flex flex-col gap-0.5">
+                  {artwork.title && (
+                    <span className="truncate text-[11px] font-medium tracking-[0.06em] uppercase text-white">
+                      {artwork.title}
+                    </span>
+                  )}
+                  {artwork.info && (
+                    <span className="truncate text-[10px] tracking-[0.06em] uppercase text-white/50">
+                      {artwork.info}
+                    </span>
+                  )}
+                </figcaption>
               )}
-            </div>
-            {(artwork.title || artwork.info) && (
-              <figcaption className="flex flex-col gap-0.5">
-                {artwork.title && (
-                  <span className="truncate text-[11px] font-medium tracking-[0.06em] uppercase text-white">
-                    {artwork.title}
-                  </span>
-                )}
-                {artwork.info && (
-                  <span className="truncate text-[10px] tracking-[0.06em] uppercase text-white/50">
-                    {artwork.info}
-                  </span>
-                )}
-              </figcaption>
-            )}
-          </figure>
-        ))}
-      </div>
-    </section>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <ArtworkLightbox
+        artworks={filteredArtworks}
+        activeIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onNavigate={setLightboxIndex}
+      />
+    </>
   );
 };
 
