@@ -82,6 +82,10 @@ const WorksList = ({ data, activeCategory }: WorksListProps) => {
             artwork.category?.toLowerCase() === activeCategory.toLowerCase(),
         );
 
+  const worksOrderKey = filteredArtworks
+    .map((artwork) => `${artwork.mediaType}:${artwork.mediaUrl}`)
+    .join("|");
+
   useGSAP(
     () => {
       if (filteredArtworks.length === 0) return;
@@ -104,7 +108,7 @@ const WorksList = ({ data, activeCategory }: WorksListProps) => {
     },
     {
       scope: containerRef,
-      dependencies: [activeCategory, filteredArtworks.length],
+      dependencies: [activeCategory, worksOrderKey],
       revertOnUpdate: true,
     },
   );

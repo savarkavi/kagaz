@@ -22,6 +22,9 @@ const SIDE_COLUMN_WIDTH_CLASS = "w-[calc((100vw-min(48vw,85vh))/2.5-4.5rem)]";
 
 const ImageShowcase = ({ data }: ImageShowcaseProps) => {
   const works = data.artworks;
+  const worksOrderKey = works
+    .map((work) => `${work.mediaType}:${work.mediaUrl}`)
+    .join("|");
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const jumpToRef = useRef<((index: number) => void) | null>(null);
@@ -290,7 +293,7 @@ const ImageShowcase = ({ data }: ImageShowcaseProps) => {
         },
       );
     },
-    { scope: sectionRef, dependencies: [works.length] },
+    { scope: sectionRef, dependencies: [worksOrderKey], revertOnUpdate: true },
   );
 
   if (works.length === 0) {
